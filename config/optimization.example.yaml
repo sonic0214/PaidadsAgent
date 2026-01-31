@@ -1,0 +1,117 @@
+# Google Ads Automation Agent Configuration
+# Copy this file to optimization.yaml and update with your settings
+
+# Google Ads API Credentials
+credentials:
+  google_ads:
+    developer_token: "YOUR_DEVELOPER_TOKEN_HERE"
+    customer_id: "YOUR_CUSTOMER_ID_HERE" 
+    manager_customer_id: "YOUR_MANAGER_CUSTOMER_ID_HERE"  # Optional for MCC accounts
+
+# Optimization Engine Settings
+optimization:
+  enabled: true
+  min_confidence: 0.6  # Minimum confidence threshold for executing decisions
+  risk_tolerance: "medium"  # low, medium, high
+  
+  # Rule-based optimization
+  rules:
+    enabled: true
+    
+    # Custom optimization rules
+    custom_rules:
+      - name: "pause_high_cost_keywords"
+        description: "Pause keywords with high cost and no conversions"
+        entity_type: "keyword"
+        conditions:
+          - field: "metrics.cost"
+            condition: "gt"
+            value: 100
+          - field: "metrics.conversions"
+            condition: "eq"
+            value: 0
+        actions:
+          - action_type: "pause_keyword"
+            confidence: 0.9
+        priority: 1
+        enabled: true
+  
+  # Machine Learning Settings
+  ml:
+    enabled: true
+    model_dir: "models"
+    retrain_frequency_days: 7
+    min_training_samples: 100
+  
+  # Decision Matrix Configuration
+  decision_matrix:
+    weights:
+      rule_based: 0.6
+      ml_prediction: 0.3
+      historical_performance: 0.1
+    confidence_thresholds:
+      high: 0.8
+      medium: 0.6
+      low: 0.4
+    risk_tolerance: "medium"
+
+# API Configuration
+api:
+  rate_limit:
+    requests_per_minute: 10000
+    requests_per_hour: 1000000
+    burst_size: 100
+    backoff_multiplier: 2.0
+    max_backoff_seconds: 60
+  timeout_seconds: 30
+  retry_attempts: 3
+
+# Data Collection Settings
+data_collection:
+  default_date_range_days: 30
+  max_concurrent_requests: 5
+  cache_ttl_seconds: 300
+
+# Monitoring and Automation
+monitoring:
+  interval_hours: 6
+  auto_execute: false  # Set to true for automatic execution of decisions
+  max_concurrent_optimizations: 3
+  
+  # Alert Configuration
+  alerts:
+    enabled: true
+    email_recipients:
+      - "admin@your-company.com"
+    slack_webhook: "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
+    
+    # Alert thresholds
+    thresholds:
+      error_rate_percent: 5
+      decision_confidence_drop: 0.2
+      api_rate_limit_hit: true
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  file_path: "logs/google_ads_agent.log"
+  max_file_size_mb: 100
+  backup_count: 5
+  
+  # Structured logging for analysis
+  structured:
+    enabled: true
+    format: "json"
+    include_stack_trace: true
+  
+  # Metrics and monitoring
+  metrics:
+    enabled: true
+    prometheus_port: 8090
+    push_gateway_url: null  # Optional Prometheus Push Gateway
+
+# Security Settings
+security:
+  encrypt_tokens: true
+  token_rotation_days: 30
+  audit_log_enabled: true
